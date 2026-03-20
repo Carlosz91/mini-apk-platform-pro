@@ -1,0 +1,88 @@
+name: Build And Upload APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Nombre del proyecto"
+        required: true
+        default: "mi-app"
+      environment:
+        description: "Entorno"
+        required: true
+        default: "stg"
+        type: choice
+        options:
+          - dev
+          - stg
+          - prod
+      version:
+        description: "Version a registrar"
+        required: true
+        default: "1.0.0"
+      tags:
+        description: "Tags separados por coma"
+        required: false
+        default: "github-actions,android"
+      changelog:
+        description: "Notas de la release"
+        required: false
+        default: "Build automatica desde GitHub Actions"
+
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+
+    env:
+      APK_PROJECT: ${{ github.event.inputs.project || vars.APK_PROJECT || 'mi-app' }}
+      APK_ENVIRONMENT: ${{ github.event.inputs.environment || vars.APK_ENVIRONMENT || 'stg' }}
+      APK_VERSION: ${{ github.event.inputs.version || format('build-{0}', github.run_number) }}
+      APK_TAGS: ${{ github.event.inputs.tags || 'github-actions,android' }}
+      APK_CHANGELOG: ${{ github.event.inputs.changelog || format('Build automatica desde GitHub Actions #{0}', github.run_number) }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set Up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Grant Gradle Permission
+        run: chmod +x ./gradlew
+
+      - name: Build APK
+        run: ./gradlew assembleRelease
+
+      - name: Find APK
+        id: apk
+        shell: bash
+        run: |
+          APK_FILE=$(find . -path "*/build/outputs/apk/*" -name "*.apk" | head -n 1)
+
+          if [ -z "$APK_FILE" ]; then
+            echo "No se encontro ninguna APK generada"
+            exit 1
+          fi
+
+          echo "apk_file=$APK_FILE" >> "$GITHUB_OUTPUT"
+          echo "Se encontro APK en: $APK_FILE"
+
+      - name: Upload APK To Backend
+        shell: bash
+        run: |
+          curl --fail --show-error --location \
+            -X POST "${{ secrets.APK_UPLOAD_URL }}" \
+            -H "Authorization: Bearer ${{ secrets.APK_API_TOKEN }}" \
+            -F "file=@${{ steps.apk.outputs.apk_file }}" \
+            -F "project=${APK_PROJECT}" \
+            -F "environment=${APK_ENVIRONMENT}" \
+            -F "version=${APK_VERSION}" \
+            -F "tags=${APK_TAGS}" \
+            -F "changelog=${APK_CHANGELOG}"

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APK Manager PRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Release Control Center</span>
+        <h1>VERSAPP PRO</h1>
+        <p>Organiza builds por proyecto, entorno y version desde una sola vista.</p>
+      </div>
+      <div class="hero-panel" id="latestCard">
+        <span class="panel-label">Ultima APK</span>
+        <strong id="latest">Cargando...</strong>
+        <p id="statusMessage">Listo para subir nuevas versiones.</p>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="sidebar-card">
+        <div class="card-header">
+          <span class="panel-label">Nueva carga</span>
+          <h2>Subir APK</h2>
+        </div>
+
+        <label class="field">
+          <span>Archivo APK</span>
+          <input type="file" id="fileInput" accept=".apk">
+        </label>
+
+        <label class="field">
+          <span>Proyecto</span>
+          <input type="text" id="project" placeholder="ej: tienda-app">
+        </label>
+
+        <label class="field">
+          <span>Version</span>
+          <input type="text" id="version" placeholder="ej: 1.0.3">
+        </label>
+
+        <label class="field">
+          <span>Tags</span>
+          <input type="text" id="tags" placeholder="ej: login, hotfix, pagos">
+        </label>
+
+        <label class="field">
+          <span>Cambios</span>
+          <textarea id="changelog" rows="4" placeholder="Describe lo mas importante de esta release"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Entorno</span>
+          <select id="environment">
+            <option value="dev">DEV</option>
+            <option value="stg">STG</option>
+            <option value="prod">PROD</option>
+          </select>
+        </label>
+
+        <button class="primary-button" id="uploadButton" type="button" onclick="uploadApk()">
+          Subir APK
+        </button>
+      </section>
+
+      <section class="content-area">
+        <div class="toolbar-card">
+          <div class="card-header">
+            <span class="panel-label">Filtros</span>
+            <h2>Historial de releases</h2>
+          </div>
+
+          <div class="toolbar-grid">
+            <label class="field">
+              <span>Proyecto</span>
+              <input type="text" id="projectFilter" placeholder="Todos los proyectos">
+            </label>
+
+            <label class="field">
+              <span>Entorno</span>
+              <select id="environmentFilter">
+                <option value="dev">DEV</option>
+                <option value="stg">STG</option>
+                <option value="prod">PROD</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Version</span>
+              <select id="versionFilter">
+                <option value="">Todas las versiones</option>
+              </select>
+            </label>
+
+            <button class="ghost-button" id="refreshButton" type="button">Actualizar</button>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span class="panel-label">APKs</span>
+            <strong id="totalApks">0</strong>
+            <p>Total para el filtro actual</p>
+          </article>
+
+          <article class="summary-card">
+            <span class="panel-label">Versiones</span>
+            <strong id="totalVersions">0</strong>
+            <p>Versiones disponibles</p>
+          </article>
+
+          <article class="summary-card">
+            <span class="panel-label">Contexto</span>
+            <strong id="activeScope">Todos</strong>
+            <p>Proyecto y entorno activos</p>
+          </article>
+        </div>
+
+        <section class="history-card">
+          <div class="history-header">
+            <div>
+              <span class="panel-label">Timeline</span>
+              <h2>Builds guardadas</h2>
+            </div>
+          </div>
+
+          <div id="apkList" class="history-grid"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
